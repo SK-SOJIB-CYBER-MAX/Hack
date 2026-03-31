@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>HGNICE AI Prediction</title>
+
+<style>
+/* Overlay Box */
+#overlay-wrapper {
+  position: fixed; top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 9999;
+  width: 220px;
+}
+
+#overlay-box {
+  background: radial-gradient(ellipse at 50% 50%, #1c1535 0%, #0d0b1a 70%, #080610 100%);
+  border-radius: 12px; padding: 12px;
+  border: 1.5px solid rgba(255,255,255,0.06);
+  box-shadow: inset 0 0 20px rgba(100,0,255,0.08), 0 0 15px rgba(0,0,0,0.8);
+  text-align: center;
+  color: #fff;
+  font-family: sans-serif;
+}
+
+.title-main { font-weight: 800; color: #00ffe0; margin-bottom: 3px; }
+.title-sub { font-weight: 700; color: #ff00cc; margin-bottom: 5px; font-size: 12px; }
+
+.password-input { width: 75%; padding: 6px; border-radius: 6px; border: 1px solid #3a3a5e; margin-bottom: 5px; text-align: center; outline: none; }
+.btn-login { width: 75%; padding: 6px; border-radius: 6px; background: #00e5cc; font-weight: 700; cursor: pointer; margin-bottom: 5px; border: none; }
+.error-msg { color: #ff4466; font-size: 12px; margin-bottom: 5px; display: none; }
+
+/* Prediction Section */
+#pred-section { display: none; }
+.pred-number-box { padding: 5px; border-radius: 6px; font-weight: 700; color: #fff; margin-top: 5px; }
+.green { background: #1db954; }
+.red   { background: #e63946; }
+</style>
+</head>
+<body>
+
+<div id="overlay-wrapper">
+  <div id="overlay-box">
+    <div class="title-main">HGNICE AI PREDICTION</div>
+    <div class="title-sub">VIP MOD</div>
+
+    <!-- Login Section -->
+    <div id="login-section">
+      <input class="password-input" id="pw-input" type="password" placeholder="Enter Password" />
+      <div class="error-msg" id="error-msg">Wrong Password!</div>
+      <button class="btn-login" onclick="doLogin()">Login</button>
+    </div>
+
+    <!-- Prediction Section -->
+    <div id="pred-section">
+      <div>Next Signal: <span id="countdown">30s</span></div>
+      <div>Prediction: <span id="pred-label">SMALL</span></div>
+      <div class="pred-number-box green" id="pred-box">1</div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Password Fix ──
+const PASSWORD = "12345"; // Changed to 12345
+
+function doLogin() {
+  const pw = document.getElementById('pw-input').value.trim();
+  if (pw === PASSWORD) {
+    document.getElementById('login-section').style.display = 'none';
+    document.getElementById('pred-section').style.display  = 'block';
+    startPrediction();
+  } else {
+    document.getElementById('error-msg').style.display = 'block';
+    setTimeout(() => document.getElementById('error-msg').style.display = 'none', 2000);
+  }
+}
+
+document.getElementById('pw-input').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+
+// ── Prediction Logic ──
+let currentWin = -1;
+
+function startPrediction() {
+  function tick() {
+    const now = new Date();
+    const totalSec = now.getHours()*3600 + now.getMinutes()*60 + now.getSeconds();
+    const winIdx = Math.floor(totalSec / 30);
+    const remaining = 30 - (totalSec % 30);
+    document.getElementById('countdown').textContent = remaining + 's';
+
+    if(winIdx !== currentWin) {
+      currentWin = winIdx;
+
+      const isSmall = Math.random() < 0.5;
+      const num = isSmall ? Math.floor(Math.random()*5) : Math.floor(Math.random()*5)+5;
+      const lbl = document.getElementById('pred-label');
+      const box = document.getElementById('pred-box');
+
+      box.textContent = num;
+      if(isSmall){ lbl.textContent='SMALL'; box.className='pred-number-box green'; }
+      else       { lbl.textContent='BIG';   box.className='pred-number-box red'; }
+    }
+  }
+
+  tick();
+  setInterval(tick,1000);
+}
+</script>
+
+</body>
+</html>
